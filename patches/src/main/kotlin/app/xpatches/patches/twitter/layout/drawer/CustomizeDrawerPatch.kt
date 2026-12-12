@@ -9,7 +9,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.util.findMutableMethodOf
-import app.morphe.util.getReference
+import app.morphe.patcher.util.getReference
 import app.morphe.util.setExtensionIsPatchIncluded
 import app.xpatches.patches.twitter.misc.settings.DrawerContentFingerprint
 import app.xpatches.patches.twitter.misc.settings.isDrawerEntryComposable

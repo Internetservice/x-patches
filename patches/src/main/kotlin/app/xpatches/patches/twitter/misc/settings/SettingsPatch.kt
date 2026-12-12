@@ -9,7 +9,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
-import app.morphe.util.returnEarly
+import app.morphe.patcher.util.returnEarly
 import app.xpatches.patches.twitter.misc.extension.EXTENSION_UTILS_CLASS_DESCRIPTOR
 import app.xpatches.patches.twitter.misc.extension.sharedExtensionPatch
 import app.xpatches.patches.twitter.shared.Constants.COMPATIBILITY_X

@@ -6,7 +6,7 @@
 package app.xpatches.patches.twitter.misc.premium
 
 import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.util.returnEarly
+import app.morphe.patcher.util.returnEarly
 import app.morphe.util.setExtensionIsPatchIncluded
 import app.xpatches.patches.twitter.misc.featureswitches.featureSwitchesHookPatch
 import app.xpatches.patches.twitter.misc.hook.json.addJsonHook
