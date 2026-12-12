@@ -50,6 +50,12 @@ Included patches:
 - **Hide navigation bar badges** - hides the unread counts and dots on the navigation bar icons.
 - **Block update screen** - blocks the in-app update prompts.
 - **Custom download folder** - lets you choose where media is downloaded to.
+- **Save liked and bookmarked posts** - keeps a copy of the posts you like or bookmark on your device, with
+  their photos, videos, the post they quote and the replies you loaded. Where X no longer has a post, the
+  copy takes its place, marked "Deleted · saved copy": when the post is opened and in your Likes and
+  Bookmarks. Where X still has the post but no longer its media or the post it quotes, these are shown
+  from the copy, marked the same way. All copies are
+  listed under "Saved posts" in the X Patches settings, for the account that is in use.
 - **Swipe to close media** - closes a full screen photo or video by swiping right, on the first photo of
   a post or anywhere on a video.
 - **Hide immersive feed** - keeps the full screen video player on the video you opened, with no

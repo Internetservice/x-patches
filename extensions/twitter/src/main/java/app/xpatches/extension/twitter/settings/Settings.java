@@ -34,6 +34,7 @@ import app.xpatches.extension.twitter.patches.hook.patch.poll.ShowPollResultsHoo
 import app.xpatches.extension.twitter.patches.hook.patch.replies.HideHiddenRepliesHook;
 import app.xpatches.extension.twitter.patches.links.HandleCustomLinksPatch;
 import app.xpatches.extension.twitter.patches.media.SwipeToCloseMediaPatch;
+import app.xpatches.extension.twitter.patches.savedposts.SavedPostsPatch;
 import app.xpatches.extension.twitter.patches.video.VideoSpeedPatch;
 import app.xpatches.extension.twitter.patches.links.CustomizeSharingLinkPatch;
 import app.xpatches.extension.twitter.patches.hook.patch.home.HideNewPostsPillHook;
@@ -103,6 +104,7 @@ public final class Settings {
     public static final String CATEGORY_APP = "App";
     public static final String CATEGORY_VIDEO = "Video";
     public static final String CATEGORY_SHARING = "Sharing";
+    public static final String CATEGORY_SAVED_POSTS = "Saved posts";
 
     public static final Toggle HIDE_ADS = new Toggle("hide_ads", CATEGORY_TIMELINE,
             "Hide ads", "Promoted posts, promoted trends, video pre-rolls and third party ads", true, HideAdsHook::isPatchIncluded);
@@ -175,6 +177,11 @@ public final class Settings {
             "No more videos on swipe", "Keep the full screen player on the video you opened, with no feed of more videos below it", false, HideImmersiveFeedHook::isPatchIncluded);
     public static final Toggle HOLD_TO_CHANGE_SPEED = new Toggle("hold_to_change_speed", CATEGORY_VIDEO,
             "Hold to change speed", "Hold the right half of a video to speed up and the left half to slow down", true, VideoSpeedPatch::isPatchIncluded);
+
+    public static final Toggle SAVE_POSTS = new Toggle("save_posts", CATEGORY_SAVED_POSTS,
+            "Save liked and bookmarked posts", "Keep a copy with its media and the replies you loaded, shown where X no longer has the post", true, SavedPostsPatch::isPatchIncluded);
+    public static final Toggle SAVE_POST_VIDEOS = new Toggle("save_post_videos", CATEGORY_SAVED_POSTS,
+            "Save videos", "Videos of saved posts up to 80 MB, in their best quality below that", true, SavedPostsPatch::isPatchIncluded);
 
     /**
      * Sharing settings, shown when the sharing link patch is included.

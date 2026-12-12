@@ -9,6 +9,7 @@ import org.json.JSONObject;
 
 import app.xpatches.extension.twitter.patches.hook.json.BaseJsonHook;
 import app.xpatches.extension.twitter.patches.hook.json.JsonParser;
+import app.xpatches.extension.twitter.patches.savedposts.SavedPosts;
 import app.xpatches.extension.twitter.settings.Settings;
 
 /**
@@ -33,6 +34,8 @@ public final class HideSocialContextHook extends BaseJsonHook {
 
         JsonParser.INSTANCE.forEachObject(json, object -> {
             if (object.has("social_context") && !object.isNull("social_context")) {
+                // The line that marks the saved copy of a deleted post stays.
+                if (SavedPosts.isSavedCopyLabel(object.optJSONObject("social_context"))) return;
                 JsonParser.put(object, "social_context", JSONObject.NULL);
             }
         });

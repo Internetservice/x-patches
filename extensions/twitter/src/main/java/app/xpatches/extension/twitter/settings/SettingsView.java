@@ -41,6 +41,8 @@ import app.xpatches.extension.twitter.CrashLog;
 import app.xpatches.extension.twitter.patches.downloads.CustomDownloadFolderPatch;
 import app.xpatches.extension.twitter.patches.drawer.CustomizeDrawerPatch;
 import app.xpatches.extension.twitter.patches.home.SnoozeTopicsPatch;
+import app.xpatches.extension.twitter.patches.savedposts.SavedPosts;
+import app.xpatches.extension.twitter.patches.savedposts.SavedPostsPatch;
 import app.xpatches.extension.twitter.patches.video.VideoSpeedPatch;
 import app.xpatches.extension.twitter.Utils;
 import app.xpatches.extension.twitter.XLog;
@@ -57,6 +59,7 @@ public final class SettingsView {
     private final int textPrimary;
     private final int textSecondary;
     private final LinearLayout root;
+    private final Runnable onClose;
 
     /**
      * @param context A themed context, see {@link #themedContext(Context)}.
@@ -64,6 +67,7 @@ public final class SettingsView {
      */
     public SettingsView(Context context, Runnable onClose) {
         this.context = context;
+        this.onClose = onClose;
         night = isNight(context);
         textPrimary = resolveColor(android.R.attr.textColorPrimary, night ? Color.WHITE : Color.BLACK);
         textSecondary = resolveColor(android.R.attr.textColorSecondary, night ? 0xFFB0B0B0 : 0xFF666666);
@@ -189,6 +193,17 @@ public final class SettingsView {
             if (category == null) category = addCategory(list, Settings.CATEGORY_APP);
             TextView[] summary = new TextView[1];
             summary[0] = addRow(category, "Side bar items", drawerSummary(), null, v -> editDrawerItems(summary[0]))[1];
+        }
+
+        if (SavedPostsPatch.isPatchIncluded()) {
+            LinearLayout category = categories.get(Settings.CATEGORY_SAVED_POSTS);
+            if (category == null) category = addCategory(list, Settings.CATEGORY_SAVED_POSTS);
+            SavedPosts saved = SavedPostsPatch.storage();
+            if (saved != null) {
+                int count = saved.count();
+                addRow(category, "Saved posts", count == 1 ? "1 post" : count + " posts", null,
+                        v -> SavedPostsView.show(context, saved, onClose));
+            }
         }
 
         if (Settings.isSharingLinkPatchIncluded()) {
@@ -486,6 +501,10 @@ public final class SettingsView {
     }
 
     private int resolveColor(int attribute, int fallback) {
+        return resolveColor(context, attribute, fallback);
+    }
+
+    static int resolveColor(Context context, int attribute, int fallback) {
         TypedValue value = new TypedValue();
         if (context.getTheme().resolveAttribute(attribute, value, true)) {
             if (value.type >= TypedValue.TYPE_FIRST_COLOR_INT && value.type <= TypedValue.TYPE_LAST_COLOR_INT) {
@@ -506,7 +525,7 @@ public final class SettingsView {
     /**
      * A simple back arrow, as the framework has no public one.
      */
-    private static final class BackArrowDrawable extends Drawable {
+    static final class BackArrowDrawable extends Drawable {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         BackArrowDrawable(int color, int strokeWidth) {

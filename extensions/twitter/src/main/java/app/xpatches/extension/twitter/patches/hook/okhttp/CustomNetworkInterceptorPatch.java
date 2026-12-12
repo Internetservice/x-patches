@@ -17,6 +17,7 @@ import java.util.zip.GZIPInputStream;
 
 import app.xpatches.extension.twitter.Utils;
 import app.xpatches.extension.twitter.patches.hook.json.JsonHookPatch;
+import app.xpatches.extension.twitter.patches.savedposts.SavedPostsPatch;
 import app.xpatches.extension.twitter.settings.Settings;
 import app.xpatches.extension.twitter.utils.stream.StreamUtils;
 import okhttp3.Interceptor;
@@ -40,8 +41,24 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
 
     private static final String ANALYTICS_PATH_KEYWORD = "/jot/";
 
+    /**
+     * If an interceptor further out is already handling the call. Every client that is built
+     * from another gets the interceptor again, so a call passes through several of them.
+     */
+    private static final ThreadLocal<Boolean> HANDLING = new ThreadLocal<>();
+
     @Override
     public Response intercept(Chain chain) throws IOException {
+        if (Boolean.TRUE.equals(HANDLING.get())) return chain.proceed(chain.request());
+        HANDLING.set(true);
+        try {
+            return handle(chain);
+        } finally {
+            HANDLING.remove();
+        }
+    }
+
+    private Response handle(Chain chain) throws IOException {
         Request request = chain.request();
         String path = request.url().encodedPath();
 
@@ -76,7 +93,9 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
         }
 
         if (!isTargetUrl) {
-            return chain.proceed(request);
+            Response response = chain.proceed(request);
+            // Media of a saved post that the servers no longer have.
+            return SavedPostsPatch.isPatchIncluded() ? SavedPostsPatch.serveMedia(request, response) : response;
         }
 
         Response response;
@@ -87,14 +106,24 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
             throw e;
         }
 
-        ResponseBody body = response.body();
-        if (body == null) {
-            return response;
+        String operation = path.substring(path.lastIndexOf('/') + 1);
+        SavedPostsPatch.beginRequest(request);
+        try {
+            return hook(response, operation);
+        } finally {
+            SavedPostsPatch.endRequest();
         }
+    }
 
-        MediaType contentType = body.contentType();
-        if (contentType != null && !"json".equalsIgnoreCase(contentType.subtype())) {
-            return response;
+    private Response hook(Response response, String operation) {
+        ResponseBody body = response.body();
+        MediaType contentType = body == null ? null : body.contentType();
+        if (body == null || contentType != null && !"json".equalsIgnoreCase(contentType.subtype())) {
+            // An answer without JSON, such as an error page, may be about a saved post.
+            byte[] saved = SavedPostsPatch.isPatchIncluded() ? SavedPostsPatch.conversationFallback(operation) : null;
+            if (saved == null) return response;
+            if (body != null) body.close();
+            return success(response, saved, false);
         }
 
         try {
@@ -110,7 +139,7 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
             }
             byte[] rawBytes = StreamUtils.readAllBytes(responseStream);
 
-            JsonHookPatch.setCurrentOperation(path.substring(path.lastIndexOf('/') + 1));
+            JsonHookPatch.setCurrentOperation(operation);
             InputStream modifiedStream;
             try {
                 modifiedStream = JsonHookPatch.parseJsonHook(new ByteArrayInputStream(rawBytes));
@@ -120,9 +149,15 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
             byte[] modifiedData = StreamUtils.readAllBytes(modifiedStream);
 
             if (modifiedData.length == 0) {
+                // Not JSON after all, which the hooks never see.
+                byte[] saved = SavedPostsPatch.isPatchIncluded() ? SavedPostsPatch.conversationFallback(operation) : null;
+                if (saved != null) return success(response, saved, decoded);
                 Log.w(Utils.LOG_TAG, "JsonHookPatch returned empty stream, falling back to raw data.");
                 modifiedData = rawBytes;
             }
+
+            // A saved copy took the place of an answer that may have been an error.
+            if (SavedPostsPatch.takeReplaced()) return success(response, modifiedData, decoded);
 
             Response.Builder responseBuilder = response.newBuilder();
 
@@ -136,8 +171,23 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
                     .build();
 
         } catch (Exception e) {
-            Log.e(Utils.LOG_TAG, "Failed to intercept response of " + path, e);
+            Log.e(Utils.LOG_TAG, "Failed to intercept response of " + operation, e);
             return response;
         }
+    }
+
+    /**
+     * @return The response as a successful JSON answer with the given body.
+     */
+    private static Response success(Response response, byte[] json, boolean decoded) {
+        Response.Builder builder = response.newBuilder()
+                .code(200)
+                .message("OK")
+                .removeHeader("Content-Length");
+        if (decoded || response.header("Content-Encoding") != null) builder.removeHeader("Content-Encoding");
+        return builder
+                .header("Content-Type", "application/json; charset=utf-8")
+                .body(ResponseBody.create(json, MediaType.parse("application/json; charset=utf-8")))
+                .build();
     }
 }
