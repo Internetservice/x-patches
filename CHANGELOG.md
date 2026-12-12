@@ -1,3 +1,9 @@
+## [1.1.0-dev.4](https://github.com/Internetservice/x-patches/compare/v1.1.0-dev.3...v1.1.0-dev.4) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **X - Swipe to close media:** Only ignore drags that move zoomed in media ([a1df5b0](https://github.com/Internetservice/x-patches/commit/a1df5b08f8dbd7c1b75b816167536373b29e2506))
+
 ## [1.1.0-dev.3](https://github.com/Internetservice/x-patches/compare/v1.1.0-dev.2...v1.1.0-dev.3) (2026-12-12)
 
 ### ✨ New Features
