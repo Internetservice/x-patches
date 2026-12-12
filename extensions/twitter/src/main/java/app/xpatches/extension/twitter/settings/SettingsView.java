@@ -198,6 +198,12 @@ public final class SettingsView {
         if (SavedPostsPatch.isPatchIncluded()) {
             LinearLayout category = categories.get(Settings.CATEGORY_SAVED_POSTS);
             if (category == null) category = addCategory(list, Settings.CATEGORY_SAVED_POSTS);
+            TextView[] rule = new TextView[1];
+            rule[0] = addRow(category, "Save posts that are", SavedPostsPatch.RULE_LABELS[SavedPostsPatch.rule()], null,
+                    v -> editSavedPosts(true, rule[0]))[1];
+            TextView[] keep = new TextView[1];
+            keep[0] = addRow(category, "When a post is no longer one of them", SavedPostsPatch.KEEP_LABELS[SavedPostsPatch.keepUnmatched() ? 1 : 0], null,
+                    v -> editSavedPosts(false, keep[0]))[1];
             SavedPosts saved = SavedPostsPatch.storage();
             if (saved != null) {
                 int count = saved.count();
@@ -402,6 +408,44 @@ public final class SettingsView {
                 .setNeutralButton("Reset", (dialog, which) -> {
                     preferences.edit().remove(key).apply();
                     onSaved.run();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /**
+     * Lets the user choose which posts are saved, or what happens to the copy of a post that
+     * no longer is one of them. A choice that deletes copies is confirmed first.
+     */
+    private void editSavedPosts(boolean ofRule, TextView summary) {
+        int theme = night ? android.R.style.Theme_DeviceDefault_Dialog_Alert : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
+        String[] labels = ofRule ? SavedPostsPatch.RULE_LABELS : SavedPostsPatch.KEEP_LABELS;
+        int selected = ofRule ? SavedPostsPatch.rule() : SavedPostsPatch.keepUnmatched() ? 1 : 0;
+        new AlertDialog.Builder(context, theme)
+                .setTitle(ofRule ? "Save posts that are" : "When a post is no longer one of them")
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    dialog.dismiss();
+                    int rule = ofRule ? which : SavedPostsPatch.rule();
+                    boolean keep = ofRule ? SavedPostsPatch.keepUnmatched() : which == 1;
+                    Runnable apply = () -> {
+                        SavedPostsPatch.setRule(rule, keep);
+                        summary.setText(labels[which]);
+                    };
+                    int[] unmatched = keep ? new int[2] : SavedPostsPatch.unmatched(rule);
+                    if (unmatched[0] == 0) {
+                        apply.run();
+                        return;
+                    }
+                    String posts = unmatched[0] == 1 ? "1 saved post is" : unmatched[0] + " saved posts are";
+                    String gone = unmatched[1] == 0 ? "" : unmatched[1] == 1 ? " One of them is a post X no longer has."
+                            : " " + unmatched[1] + " of them are posts X no longer has.";
+                    new AlertDialog.Builder(context, theme)
+                            .setTitle("Delete saved posts?")
+                            .setMessage(posts + " not " + SavedPostsPatch.RULE_LABELS[rule].toLowerCase(java.util.Locale.US)
+                                    + ". The copies are deleted from this device." + gone)
+                            .setPositiveButton("Delete", (confirm, button) -> apply.run())
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();

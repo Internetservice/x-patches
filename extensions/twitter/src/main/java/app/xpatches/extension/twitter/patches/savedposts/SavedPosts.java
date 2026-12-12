@@ -24,12 +24,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 
 import app.xpatches.extension.twitter.patches.savedposts.SavedPostStore.Entry;
 
 /**
- * Keeps a copy of the posts the user liked or bookmarked, with their media and the replies
- * that were loaded, and shows the copy where X no longer has the post.
+ * Keeps a copy of the posts the user liked or bookmarked, or of the ones a rule picks among
+ * them, with their media and replies, and shows the copy where X no longer has the post.
  * <p>
  * Everything is read from, and written into, the GraphQL responses of X:
  * <ul>
@@ -76,6 +77,15 @@ public final class SavedPosts {
     private static final long REPLIES_PAUSE = 15 * 60 * 1000L;
     private static final long REPLIES_RETRY = 7 * 24 * 60 * 60 * 1000L;
 
+    /** Which posts are saved: the ones that are liked or bookmarked, either of the two, or both. */
+    public static final int RULE_EITHER = 0;
+    public static final int RULE_LIKED = 1;
+    public static final int RULE_BOOKMARKED = 2;
+    public static final int RULE_BOTH = 3;
+
+    /** How long what X says about a post is not taken over what the user just did with it. */
+    private static final long ACTION_GRACE = 2 * 60 * 1000L;
+
     /** What X can no longer have of a post it still has. */
     public static final int MEDIA = 1;
     public static final int QUOTE = 2;
@@ -116,8 +126,11 @@ public final class SavedPosts {
         public final int media;
         /** What X no longer has of the post although it has the post: {@link #MEDIA}, {@link #QUOTE}. */
         public final int lost;
+        /** If the post is one the rule saves, or one that is only kept. */
+        public final boolean matches;
 
-        Item(Entry entry) {
+        Item(Entry entry, boolean matches) {
+            this.matches = matches;
             id = entry.id;
             name = entry.name;
             screenName = entry.screenName;
@@ -137,6 +150,10 @@ public final class SavedPosts {
     private final SavedPostStore store;
     private final SavedMedia media;
     private final BooleanSupplier loadReplies;
+    private final IntSupplier rule;
+    private final BooleanSupplier keepUnmatched;
+    /** When the user liked, bookmarked, or took back one of the two, by post. */
+    private final Map<String, Long> acted = lru(50);
     /** The posts liked or bookmarked just now, whose replies are loaded ahead of the others. */
     private final Set<String> wanted = new java.util.LinkedHashSet<>();
     /** The post whose replies are being loaded, since when, and when the load before it started. */
@@ -174,9 +191,14 @@ public final class SavedPosts {
      * @param account    The id of the account whose likes and bookmarks they are.
      * @param saveVideos If videos are saved too, asked for every post.
      * @param loadReplies If the replies of saved posts are loaded without the posts being opened.
+     * @param rule       Which posts are saved, one of the RULE constants, asked every time.
+     * @param keepUnmatched If the copy of a post the rule no longer saves is kept, not deleted.
      * @param log        Receives what was done, for the log the user can read.
      */
-    public SavedPosts(File directory, String account, BooleanSupplier saveVideos, BooleanSupplier loadReplies, Consumer<String> log) {
+    public SavedPosts(File directory, String account, BooleanSupplier saveVideos, BooleanSupplier loadReplies,
+                      IntSupplier rule, BooleanSupplier keepUnmatched, Consumer<String> log) {
+        this.rule = rule;
+        this.keepUnmatched = keepUnmatched;
         store = new SavedPostStore(directory);
         media = new SavedMedia(new File(directory, "media"), saveVideos);
         this.loadReplies = loadReplies;
@@ -325,18 +347,30 @@ public final class SavedPosts {
 
         Entry entry = store.get(id);
         if (entry == null) {
-            if (!Boolean.TRUE.equals(liked) && !Boolean.TRUE.equals(bookmarked)) return;
+            if (!matches(Boolean.TRUE.equals(liked), Boolean.TRUE.equals(bookmarked))) return;
             entry = store.getOrCreate(id, now);
             log.accept("Saved post " + id);
         }
 
-        if (liked != null && entry.liked != liked) {
+        // That a post is no longer liked or bookmarked is only taken from a post in full, which
+        // is the one the app shows the buttons of, and not right after the user acted, when X
+        // may still send the post as it was before.
+        Long actedAt = acted.get(id);
+        boolean settled = actedAt == null || now - actedAt > ACTION_GRACE;
+        if (liked != null && entry.liked != liked && (liked || form == FULL && settled)) {
             entry.liked = liked;
+            if (!liked) unlink(entry, true);
             store.changed();
         }
-        if (bookmarked != null && entry.bookmarked != bookmarked) {
+        if (bookmarked != null && entry.bookmarked != bookmarked && (bookmarked || form == FULL && settled)) {
             entry.bookmarked = bookmarked;
+            if (!bookmarked) unlink(entry, false);
             store.changed();
+        }
+        if (!matches(entry) && !keepUnmatched.getAsBoolean()) {
+            remove(entry);
+            log.accept("Removed the saved copy of post " + id + ", it is no longer " + ruleText(rule.getAsInt()));
+            return;
         }
         // X sent the post, so it has it, whatever it said before and whichever list leaves it out.
         if (entry.deletedAt != 0 || entry.missing()) {
@@ -632,27 +666,43 @@ public final class SavedPosts {
         boolean likes = LIKE.equals(operation) || UNLIKE.equals(operation);
         boolean added = LIKE.equals(operation) || BOOKMARK.equals(operation);
         Entry entry = store.get(id);
+        acted.put(id, now);
 
         if (!added) {
             if (entry == null) return;
             if (likes) entry.liked = false; else entry.bookmarked = false;
             unlink(entry, likes);
             store.changed();
-            if (!entry.liked && !entry.bookmarked) {
+            if (matches(entry)) return;
+            if (keepUnmatched.getAsBoolean()) {
+                log.accept("Kept the saved copy of post " + id + ", which is no longer " + ruleText(rule.getAsInt()));
+            } else {
                 remove(entry);
-                log.accept("Removed the saved copy of post " + id + ", it is neither liked nor bookmarked");
+                log.accept("Removed the saved copy of post " + id + ", it is no longer " + ruleText(rule.getAsInt()));
             }
             return;
         }
 
-        boolean created = entry == null;
-        if (created) entry = store.getOrCreate(id, now);
-        if (likes) entry.liked = true; else entry.bookmarked = true;
-        store.changed();
-        if (!entry.conversation) wanted.add(id);
-
         JSONObject results = recentPosts.get(id);
         JSONObject tweet = results == null ? null : tweetOf(results.optJSONObject("result"));
+        boolean created = entry == null;
+        if (created) {
+            // What the post is besides what the user just made it, as far as X said.
+            JSONObject before = tweet == null ? null : tweet.optJSONObject("perspective");
+            boolean liked = likes || Boolean.TRUE.equals(flag(before, "favorited"));
+            boolean bookmarked = !likes || Boolean.TRUE.equals(flag(before, "bookmarked"));
+            if (!matches(liked, bookmarked)) return;
+            entry = store.getOrCreate(id, now);
+            entry.liked = liked;
+            entry.bookmarked = bookmarked;
+        } else if (likes) {
+            entry.liked = true;
+        } else {
+            entry.bookmarked = true;
+        }
+        store.changed();
+        if (!entry.conversation && matches(entry)) wanted.add(id);
+
         if (tweet == null) {
             if (created) log.accept("Post " + id + " is saved once X sends it again");
             return;
@@ -674,10 +724,11 @@ public final class SavedPosts {
         JSONArray errors = json.optJSONArray("errors");
         if (errors != null && errors.length() > 0) return;
         int removed = 0;
+        boolean keep = keepUnmatched.getAsBoolean();
         for (Entry entry : new ArrayList<>(store.all())) {
             if (!entry.bookmarked) continue;
             entry.bookmarked = false;
-            if (!entry.liked) {
+            if (!keep && !matches(entry)) {
                 remove(entry);
                 removed++;
             }
@@ -685,7 +736,7 @@ public final class SavedPosts {
         for (Entry entry : store.all()) entry.bookmarkMissing = 0;
         store.order(false).clear();
         store.changed();
-        log.accept("The bookmarks were cleared, removed the saved copies of the " + removed + " posts that are not liked");
+        log.accept("The bookmarks were cleared, removed the saved copies of " + removed + " posts");
     }
 
     /**
@@ -1043,7 +1094,7 @@ public final class SavedPosts {
         }
         if (next == null) {
             for (Entry entry : store.all()) {
-                if (entry.conversation || entry.refreshedAt == 0 || entry.unavailable() || !entry.liked && !entry.bookmarked) continue;
+                if (entry.conversation || entry.refreshedAt == 0 || entry.unavailable() || !matches(entry)) continue;
                 if (entry.repliesTriedAt != 0 && now - entry.repliesTriedAt < REPLIES_RETRY) continue;
                 if (next == null || entry.savedAt > next.savedAt) next = entry;
             }
@@ -1509,13 +1560,80 @@ public final class SavedPosts {
         List<Item> items = new ArrayList<>();
         for (Entry entry : store.all()) {
             // Liked before a copy could be made.
-            if (entry.refreshedAt != 0) items.add(new Item(entry));
+            if (entry.refreshedAt != 0) items.add(new Item(entry, matches(entry)));
         }
         return items;
     }
 
     public synchronized int count() {
         return list().size();
+    }
+
+    private boolean matches(boolean liked, boolean bookmarked) {
+        return matches(rule.getAsInt(), liked, bookmarked);
+    }
+
+    private boolean matches(Entry entry) {
+        return matches(entry.liked, entry.bookmarked);
+    }
+
+    /**
+     * @return If the rule saves a post that is liked, bookmarked, both or neither.
+     */
+    public static boolean matches(int rule, boolean liked, boolean bookmarked) {
+        switch (rule) {
+            case RULE_LIKED:
+                return liked;
+            case RULE_BOOKMARKED:
+                return bookmarked;
+            case RULE_BOTH:
+                return liked && bookmarked;
+            default:
+                return liked || bookmarked;
+        }
+    }
+
+    private static String ruleText(int rule) {
+        switch (rule) {
+            case RULE_LIKED:
+                return "liked";
+            case RULE_BOOKMARKED:
+                return "bookmarked";
+            case RULE_BOTH:
+                return "liked and bookmarked";
+            default:
+                return "liked or bookmarked";
+        }
+    }
+
+    /**
+     * @return How many saved posts the rule would not save, and how many of those X no longer has.
+     */
+    public synchronized int[] unmatched(int rule) {
+        int[] counts = new int[2];
+        for (Entry entry : store.all()) {
+            if (matches(rule, entry.liked, entry.bookmarked)) continue;
+            counts[0]++;
+            if (entry.unavailable()) counts[1]++;
+        }
+        return counts;
+    }
+
+    /**
+     * Deletes the copies of the posts the rule in force does not save.
+     *
+     * @return How many were deleted.
+     */
+    public synchronized int deleteUnmatched() {
+        int deleted = 0;
+        for (Entry entry : new ArrayList<>(store.all())) {
+            if (matches(entry)) continue;
+            remove(entry);
+            deleted++;
+        }
+        store.flush();
+        if (deleted > 0) log.accept("Removed the saved copies of " + deleted + " posts that are not " + ruleText(rule.getAsInt()));
+        return deleted;
     }
 
     /**

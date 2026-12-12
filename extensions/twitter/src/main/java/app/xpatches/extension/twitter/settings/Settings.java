@@ -196,6 +196,9 @@ public final class Settings {
      */
     public static final String KEY_VIDEO_SPEEDS = "video_speeds";
     public static final String KEY_SNOOZE_MINUTES = "snooze_topics_minutes";
+    /** Which posts are saved, and if the copy of one that no longer is among them is kept. */
+    public static final String KEY_SAVE_POSTS_RULE = "save_posts_rule";
+    public static final String KEY_SAVE_POSTS_KEEP = "save_posts_keep_unmatched";
     public static final String KEY_DOWNLOAD_FOLDER = "download_folder";
     public static final String KEY_HOLD_SPEED_LEFT = "hold_speed_left";
     public static final String KEY_HOLD_SPEED_RIGHT = "hold_speed_right";

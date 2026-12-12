@@ -120,12 +120,70 @@ public final class SavedPostsPatch {
             if (saved == null) {
                 File root = root();
                 if (root == null) return null;
-                saved = new SavedPosts(new File(root, id), id, Settings.SAVE_POST_VIDEOS::get, Settings.SAVE_POST_REPLIES::get, XLog::i);
+                saved = new SavedPosts(new File(root, id), id, Settings.SAVE_POST_VIDEOS::get, Settings.SAVE_POST_REPLIES::get,
+                        SavedPostsPatch::rule, SavedPostsPatch::keepUnmatched, XLog::i);
                 ACCOUNTS.put(id, saved);
             }
             return saved;
         }
     }
+
+    // region Which posts are saved
+
+    /** The rules to choose from, in the order of the RULE constants of {@link SavedPosts}. */
+    public static final String[] RULE_LABELS = {"Liked or bookmarked", "Liked", "Bookmarked", "Liked and bookmarked"};
+    public static final String[] KEEP_LABELS = {"Delete the copy", "Keep the copy until I delete it"};
+
+    /**
+     * @return Which posts are saved, one of the RULE constants of {@link SavedPosts}.
+     */
+    public static int rule() {
+        android.content.SharedPreferences preferences = Settings.preferences();
+        int rule = preferences == null ? 0 : preferences.getInt(Settings.KEY_SAVE_POSTS_RULE, SavedPosts.RULE_EITHER);
+        return rule < 0 || rule >= RULE_LABELS.length ? SavedPosts.RULE_EITHER : rule;
+    }
+
+    /**
+     * @return If the copy of a post that is no longer one to save is kept instead of deleted.
+     */
+    public static boolean keepUnmatched() {
+        android.content.SharedPreferences preferences = Settings.preferences();
+        return preferences != null && preferences.getBoolean(Settings.KEY_SAVE_POSTS_KEEP, false);
+    }
+
+    /**
+     * @return How many saved posts of all accounts the rule would not save, and how many of
+     * those X no longer has.
+     */
+    public static int[] unmatched(int rule) {
+        int[] counts = new int[2];
+        for (File directory : directories()) {
+            SavedPosts saved = storage(directory.getName());
+            if (saved == null) continue;
+            int[] of = saved.unmatched(rule);
+            counts[0] += of[0];
+            counts[1] += of[1];
+        }
+        return counts;
+    }
+
+    /**
+     * Sets which posts are saved and what happens to the others, and deletes the copies of
+     * the others in all accounts unless they are kept.
+     */
+    public static void setRule(int rule, boolean keepUnmatched) {
+        android.content.SharedPreferences preferences = Settings.preferences();
+        if (preferences == null) return;
+        // The saved posts ask for the settings while they delete, so these are written first.
+        preferences.edit().putInt(Settings.KEY_SAVE_POSTS_RULE, rule).putBoolean(Settings.KEY_SAVE_POSTS_KEEP, keepUnmatched).commit();
+        if (keepUnmatched) return;
+        for (File directory : directories()) {
+            SavedPosts saved = storage(directory.getName());
+            if (saved != null) saved.deleteUnmatched();
+        }
+    }
+
+    // endregion
 
     private static File root() {
         Context context = Utils.getContext();

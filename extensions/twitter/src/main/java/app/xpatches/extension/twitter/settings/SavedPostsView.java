@@ -223,6 +223,7 @@ final class SavedPostsView {
      */
     private static String state(SavedPosts.Item item) {
         List<String> parts = new ArrayList<>();
+        if (!item.matches) parts.add("Kept");
         if (item.deleted) {
             parts.add("Deleted");
         } else if (item.missing) {

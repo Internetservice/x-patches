@@ -55,7 +55,9 @@ Included patches:
   load them. Where X no longer has a post, the
   copy takes its place, marked "Deleted · saved copy": when the post is opened and in your Likes and
   Bookmarks. Where X still has the post but no longer its media or the post it quotes, these are shown
-  from the copy, marked the same way. All copies are
+  from the copy, marked the same way. The settings choose which posts are
+  saved, the liked ones, the bookmarked ones, either or only those that are both, and if a copy is deleted
+  or kept when its post is no longer one of them. All copies are
   listed under "Saved posts" in the X Patches settings, for the account that is in use.
 - **Swipe to close media** - closes a full screen photo or video by swiping right, on the first photo of
   a post or anywhere on a video.
