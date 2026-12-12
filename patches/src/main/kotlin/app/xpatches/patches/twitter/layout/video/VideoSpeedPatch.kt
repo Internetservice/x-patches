@@ -42,6 +42,8 @@ val videoSpeedPatch = bytecodePatch(
     execute {
         setExtensionIsPatchIncluded(EXTENSION_CLASS_DESCRIPTOR)
 
+        val enumType = PlaybackSpeedEnumFingerprint.originalClassDef.type
+
         // region Remember the speed: the stored "locked speed" flag is forced on.
 
         PersistentVideoSettingsLoadFingerprint.method.apply {
@@ -51,7 +53,7 @@ val videoSpeedPatch = bytecodePatch(
             addInstructions(
                 resultIndex + 1,
                 """
-                    invoke-static { v$register }, $EXTENSION_CLASS_DESCRIPTOR->isSpeedLocked(Z)Z
+                    invoke-static/range { v$register .. v$register }, $EXTENSION_CLASS_DESCRIPTOR->isSpeedLocked(Z)Z
                     move-result v$register
                 """,
             )
@@ -65,41 +67,45 @@ val videoSpeedPatch = bytecodePatch(
             val resetRegister = getInstruction<OneRegisterInstruction>(resetCheckIndex).registerA
 
             // The stored level, as resolved from its name, is logged to diagnose resets.
-            val loadIndex = indexOfFirstInstructionOrThrow(speedKeyIndex, Opcode.INVOKE_STATIC)
-            val loadedIndex = indexOfFirstInstructionOrThrow(loadIndex, Opcode.MOVE_RESULT_OBJECT)
-            val loadedRegister = getInstruction<OneRegisterInstruction>(loadedIndex).registerA
+            val loadIndex = indexOfFirstInstructionOrThrow(speedKeyIndex) {
+                (opcode == Opcode.INVOKE_STATIC || opcode == Opcode.INVOKE_STATIC_RANGE) &&
+                        getReference<MethodReference>()?.returnType == enumType
+            }
+            val loadedIndex = loadIndex + 1
+            val loadedInstruction = getInstruction<OneRegisterInstruction>(loadedIndex)
+            if (loadedInstruction.opcode != Opcode.MOVE_RESULT_OBJECT) {
+                throw PatchException("Unexpected instruction after resolving the stored speed: $loadedInstruction")
+            }
+            val loadedRegister = loadedInstruction.registerA
             addInstructions(
                 loadedIndex + 1,
-                "invoke-static { v$loadedRegister }, $EXTENSION_CLASS_DESCRIPTOR->onSpeedLoaded(Ljava/lang/Object;)V",
+                "invoke-static/range { v$loadedRegister .. v$loadedRegister }, $EXTENSION_CLASS_DESCRIPTOR->onSpeedLoaded(Ljava/lang/Object;)V",
             )
 
             addInstructions(
                 resetCheckIndex,
                 """
-                    invoke-static { v$resetRegister }, $EXTENSION_CLASS_DESCRIPTOR->shouldResetSpeed(Z)Z
+                    invoke-static/range { v$resetRegister .. v$resetRegister }, $EXTENSION_CLASS_DESCRIPTOR->shouldResetSpeed(Z)Z
                     move-result v$resetRegister
                 """,
             )
         }
 
-        // Every save of the speed is logged as well: the setter of the loader class taking a level.
-        PersistentVideoSettingsLoadFingerprint.classDef.methods.firstOrNull { method ->
-            method.name != "<init>" && method.parameterTypes.size == 1 && method.returnType == "V" &&
-                    method.implementation?.instructions?.any {
-                        (it as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.reference
-                            ?.let { reference -> (reference as? com.android.tools.smali.dexlib2.iface.reference.StringReference)?.string } == SPEED_KEY
-                    } == true
-        }?.addInstructions(
-            0,
-            "invoke-static/range { p1 .. p1 }, $EXTENSION_CLASS_DESCRIPTOR->onSpeedSaved(Ljava/lang/Object;)V",
-        ) ?: throw PatchException("Could not find the speed setter")
+        // Every save of the speed is logged as well. The setter takes the level and is part of
+        // the loader class up to 12.37, of the settings controller since 12.50.
+        playbackSpeedSaveFingerprint(enumType).method.apply {
+            val levelRegister = if (AccessFlags.STATIC.isSet(accessFlags)) "p0" else "p1"
+            addInstructions(
+                0,
+                "invoke-static/range { $levelRegister .. $levelRegister }, $EXTENSION_CLASS_DESCRIPTOR->onSpeedSaved(Ljava/lang/Object;)V",
+            )
+        }
 
         // endregion
 
         // region Speed levels: the enum values are rebuilt from the settings.
 
         val enumClass = PlaybackSpeedEnumFingerprint.classDef
-        val enumType = enumClass.type
         val clinit = PlaybackSpeedEnumFingerprint.method
 
         // The extension initializes the enum itself when a level is needed before X did.

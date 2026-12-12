@@ -16,22 +16,23 @@ internal const val OFFLINE_VIDEO_FALLBACK_STRING = "offline_videos_download_fall
 internal const val VIDEO_DOWNLOAD_STRING = "video_download"
 
 /**
- * Media gallery download action. Checks the subscription features before downloading,
- * otherwise falls back to the offline video upsell or the premium upsell.
+ * Media gallery download action. Up to 12.37 it checks the subscription features before
+ * downloading, otherwise falls back to the offline video upsell or the premium upsell.
+ * Since 12.50 it saves videos and GIFs for offline viewing instead of downloading them,
+ * unless the gallery was opened for media that is downloaded as is.
  *
  * The subscription features class is resolved from this method, see [UnlockDownloadsPatch].
  */
 internal object MediaGalleryDownloadFingerprint : Fingerprint(
     returnType = "V",
-    strings = listOf(
-        OFFLINE_VIDEO_FALLBACK_STRING,
-        VIDEO_DOWNLOAD_STRING,
-    ),
+    parameters = listOf("L"),
+    strings = listOf(OFFLINE_VIDEO_FALLBACK_STRING),
     custom = { method, _ -> method.hasAccessFlags(AccessFlags.PUBLIC, AccessFlags.FINAL) },
 )
 
 /**
- * Same method as [MediaGalleryDownloadFingerprint], matched with the subscription feature calls.
+ * Same method as [MediaGalleryDownloadFingerprint] up to 12.37,
+ * matched with the subscription feature calls.
  */
 internal fun mediaGalleryDownloadFingerprint(subscriptionsFeaturesClass: String) = Fingerprint(
     returnType = "V",

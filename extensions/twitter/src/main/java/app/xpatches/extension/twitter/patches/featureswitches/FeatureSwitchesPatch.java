@@ -114,8 +114,10 @@ public final class FeatureSwitchesPatch {
             return false;
         }
 
-        // Google and other third party ad networks served through the SSP.
-        if (hideAds && key.startsWith("ssp_ads_") && key.endsWith("_enabled")) {
+        // Google and other third party ad networks served through the SSP. The whole integration
+        // is a switch of its own, and so is every placement, such as ssp_ads_immersive. The home
+        // timeline lost its ssp_ads_home_enabled in 12.50 and is left with a placement switch.
+        if (hideAds && (key.startsWith("ssp_ads_") || key.startsWith("android_x_lite_ssp_ads_"))) {
             return false;
         }
 

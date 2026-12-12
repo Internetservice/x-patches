@@ -80,19 +80,47 @@ val unlockDownloadsPatch = bytecodePatch(
             ?: throw PatchException("Could not find the subscription features class in $subscriptionsFeaturesCandidates")
 
         // Some media videos have different download button that directly uses subscriptionsFeatures.
-        mediaGalleryDownloadFingerprint(subscriptionsFeaturesClass).let {
-            it.method.apply {
+        val legacyGalleryDownload = mediaGalleryDownloadFingerprint(subscriptionsFeaturesClass).matchOrNull()
+        if (legacyGalleryDownload != null) {
+            legacyGalleryDownload.method.apply {
                 listOf(
                     0 to false, // Don't fall back to offline video.
                     2 to true, // Make user can download video.
                 ).forEach { (matchIndex, boolean) ->
                     // The move-result right after the matched subscription feature call.
-                    val canUserDownloadVideoIndex = it.instructionMatches[matchIndex].index + 1
+                    val canUserDownloadVideoIndex = legacyGalleryDownload.instructionMatches[matchIndex].index + 1
                     val canUserDownloadVideoRegister =
                         getInstruction<OneRegisterInstruction>(canUserDownloadVideoIndex).registerA
                     val bit = if (boolean) 1 else 0
                     replaceInstruction(canUserDownloadVideoIndex, "const/4 v$canUserDownloadVideoRegister, 0x$bit")
                 }
+            }
+        } else {
+            // Since 12.50 the gallery saves videos and GIFs for offline viewing, a premium feature,
+            // and only downloads them when its arguments carry a flag:
+            //
+            // if ((media is Video || media is Gif) && !arguments.flag) saveOffline() else download()
+            //
+            // The flag is the first boolean field the method reads, forced on with the setting.
+            MediaGalleryDownloadFingerprint.method.apply {
+                val fallbackIndex = indexOfFirstStringInstructionOrThrow(OFFLINE_VIDEO_FALLBACK_STRING)
+                val flagIndex = indexOfFirstInstructionOrThrow(Opcode.IGET_BOOLEAN)
+                val flagRegister = getInstruction<TwoRegisterInstruction>(flagIndex).registerA
+                val branch = getInstruction(flagIndex + 1)
+                val mediaChecks = (0 until flagIndex).count { getInstruction(it).opcode == Opcode.INSTANCE_OF }
+                if (flagIndex > fallbackIndex || mediaChecks != 2 ||
+                    branch.opcode != Opcode.IF_NEZ || (branch as OneRegisterInstruction).registerA != flagRegister
+                ) {
+                    throw PatchException("Unexpected media gallery download action")
+                }
+
+                addInstructions(
+                    flagIndex + 1,
+                    """
+                        invoke-static/range { v$flagRegister .. v$flagRegister }, $EXTENSION_CLASS_DESCRIPTOR->downloadFromGallery(Z)Z
+                        move-result v$flagRegister
+                    """,
+                )
             }
         }
 

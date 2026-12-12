@@ -61,6 +61,17 @@ public final class UnlockDownloadsPatch {
     }
 
     /**
+     * Injection point. Since 12.50 the download action of the media gallery saves videos and GIFs
+     * for offline viewing, a premium feature, unless the gallery was opened to download media as is.
+     *
+     * @param original If the gallery was opened to download its media as is.
+     * @return If the download action of the gallery downloads the media.
+     */
+    public static boolean downloadFromGallery(boolean original) {
+        return original || Settings.UNLOCK_DOWNLOADS.get();
+    }
+
+    /**
      * Called by the response hooks with the "variants" array of a video. The responses carry every
      * quality, while the media models of X only keep the one they intend to download.
      */

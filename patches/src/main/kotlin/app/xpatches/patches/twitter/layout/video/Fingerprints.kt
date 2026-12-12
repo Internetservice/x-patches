@@ -38,6 +38,17 @@ internal object PlaybackSpeedEnumFingerprint : Fingerprint(
 )
 
 /**
+ * Stores the playback speed the user picked.
+ *
+ * @param speedEnumType The type of the speed enum, see [PlaybackSpeedEnumFingerprint].
+ */
+internal fun playbackSpeedSaveFingerprint(speedEnumType: String) = Fingerprint(
+    returnType = "V",
+    parameters = listOf(speedEnumType),
+    strings = listOf(SPEED_KEY),
+)
+
+/**
  * The extension method returning the class name of the speed enum, filled in during patching.
  */
 internal object EnumClassNameFingerprint : Fingerprint(
