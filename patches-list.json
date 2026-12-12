@@ -1,16 +1,12 @@
 {
-  "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.1.0-dev.4",
+  "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
+  "version": "1.1.0-dev.5",
   "patches": [
     {
       "name": "Block update screen",
       "description": "Blocks the in-app update prompts and the \"Update your X app\" screen.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -19,6 +15,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -58,7 +55,6 @@
       "description": "Brings back the Twitter bird launcher icon and the Twitter app name.",
       "default": false,
       "category": null,
-      "dependencies": [],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -67,6 +63,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -106,9 +103,6 @@
       "description": "Lets you choose the folder media is downloaded to, instead of Download/X.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -117,6 +111,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -156,10 +151,6 @@
       "description": "Changes the domain name used when sharing links, and optionally includes the username in the link.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -168,6 +159,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -229,9 +221,6 @@
       "description": "Lets you hide entries of the side menu, such as Premium, Communities or Spaces, from the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -240,6 +229,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -279,11 +269,6 @@
       "description": "Drops the client event uploads (scribes) X sends about your activity in the app. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -292,6 +277,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -331,9 +317,6 @@
       "description": "Replaces the default X (Formerly Twitter) Blue with the user's Material You palette.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -342,6 +325,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -381,10 +365,6 @@
       "description": "Plays videos in their highest available quality by removing the lower quality variants. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -393,6 +373,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -432,11 +413,6 @@
       "description": "Offers the translate action on every post, also when X has not enabled translations for the account, and can turn on the automatic translation of posts. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -445,6 +421,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -484,10 +461,6 @@
       "description": "Opens fxtwitter, vxtwitter, fixupx, fixvx and twittpr links in X. On Android 12 and newer the links have to be enabled under \"Open by default\" in the app info.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -496,6 +469,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -535,10 +509,6 @@
       "description": "Hides the Community Notes attached to posts. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -547,6 +517,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -586,11 +557,6 @@
       "description": "Turns off the Grok features: the Grok tab and sidebar entry, the Grok buttons on posts, Grok image generation and Grok translations. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -599,6 +565,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -638,10 +605,6 @@
       "description": "Turns off Spaces and the live stream pills and avatar rings. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -650,6 +613,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -689,11 +653,6 @@
       "description": "Hides promoted posts, promoted trends, video pre-rolls and third party ads in the timelines.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -702,6 +661,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -741,10 +701,6 @@
       "description": "Hides the Subscribed, ranked Following, sports and pinned tabs next to \"For you\" and \"Following\".",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -753,6 +709,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -792,10 +749,6 @@
       "description": "Hides the \"Show more replies\" and \"Show additional replies\" prompts under posts.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -804,6 +757,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -843,10 +797,6 @@
       "description": "Keeps the full screen video player on the video you opened, with no swiping to more videos.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -855,6 +805,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -894,11 +845,6 @@
       "description": "Hides the unread counts and dots on the navigation bar icons.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -907,6 +853,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -946,10 +893,6 @@
       "description": "Hides the \"New posts\" pill at the top of the timelines.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -958,6 +901,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -997,10 +941,6 @@
       "description": "Hides the reply, repost, like and bookmark counts of posts. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1009,6 +949,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1048,10 +989,6 @@
       "description": "Hides the \"Promote\" button on your own posts.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1060,6 +997,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1099,10 +1037,6 @@
       "description": "Hides the 'Who to follow' recommendations in the timelines.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1111,6 +1045,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1150,10 +1085,6 @@
       "description": "Hides the context lines above posts, such as \"X follows\", \"Liked by\" and \"You might like\".",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1162,6 +1093,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1201,10 +1133,6 @@
       "description": "Hides the suggestion modules X injects into timelines: communities to join, related posts under a post, Today's news stories and the top people module in search.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1213,6 +1141,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1252,10 +1181,6 @@
       "description": "Hides the verification checkmarks and affiliation badges of users. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1264,6 +1189,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1303,10 +1229,6 @@
       "description": "Hides the view count of posts. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1315,6 +1237,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1354,10 +1277,6 @@
       "description": "Stops the app from jumping back to the top of \"For you\" and refreshing when it is reopened.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1366,6 +1285,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1405,10 +1325,6 @@
       "description": "Opens and copies the real link of a post instead of the t.co short link.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1417,6 +1333,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1456,10 +1373,6 @@
       "description": "Always opens links in the external browser instead of the in-app browser, regardless of the link opening setting. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1468,6 +1381,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1507,11 +1421,6 @@
       "description": "Removes the premium upsell sheets, the premium prompts in timelines and the upsell cards in the drawer and on profiles.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1520,6 +1429,55 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "12.30.0-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "12.37.2-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "12.50.0-prod.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Save liked and bookmarked posts",
+      "description": "Keeps a copy of the posts you like or bookmark on your device, with their media, the post they quote and the replies you loaded, and shows the copy where X no longer has the post, its media or the post it quotes: when it is opened and in your Likes and Bookmarks, marked as a saved copy.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.twitter.android",
+          "name": "X",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#000000",
+          "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1559,10 +1517,6 @@
       "description": "Adds the X Patches settings screen, reachable from the navigation drawer, by long pressing the app icon or by opening xpatches://settings. Every other patch can be switched off there without patching again.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "BytecodePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1571,6 +1525,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1610,10 +1565,6 @@
       "description": "Shows the results of polls without voting. Polls are shown as final while the setting is on, so voting is not possible.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1622,6 +1573,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1661,10 +1613,6 @@
       "description": "Shows media marked as sensitive directly, without the warning overlays. Off by default in the X Patches settings.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1673,6 +1621,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1712,10 +1661,6 @@
       "description": "Lets you snooze topics in \"For you\" for longer than X allows, up to forever.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1724,6 +1669,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1763,9 +1709,6 @@
       "description": "Closes a full screen photo or video by swiping right, on the first photo of a post or anywhere on a video.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1774,6 +1717,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1813,11 +1757,6 @@
       "description": "Unlocks the ability to download any video, including videos whose author disallowed downloads, and lets you pick the quality or copy the video link before downloading. GIFs can be downloaded via the menu on long press.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "BytecodePatch",
-        "BytecodePatch",
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1826,6 +1765,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,
@@ -1865,9 +1805,6 @@
       "description": "Remembers the playback speed for every video, lets you set your own speed levels, such as 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5 and 3, and changes the speed while a video is held: the right half speeds up, the left half slows down, both adjustable.",
       "default": true,
       "category": null,
-      "dependencies": [
-        "ResourcePatch"
-      ],
       "compatiblePackages": [
         {
           "packageName": "com.twitter.android",
@@ -1876,6 +1813,7 @@
           "apkFileType": "APK",
           "appIconColor": "#000000",
           "signatures": null,
+          "formFactor": "MOBILE",
           "targets": [
             {
               "version": null,

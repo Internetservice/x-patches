@@ -1,3 +1,9 @@
+## [1.1.0-dev.5](https://github.com/Internetservice/x-patches/compare/v1.1.0-dev.4...v1.1.0-dev.5) (2026-12-12)
+
+### ✨ New Features
+
+* **X:** Save liked and bookmarked posts ([b277ad0](https://github.com/Internetservice/x-patches/commit/b277ad0fa77cea0a2a6cd8ef3c2886cf6a794617))
+
 ## [1.1.0-dev.4](https://github.com/Internetservice/x-patches/compare/v1.1.0-dev.3...v1.1.0-dev.4) (2026-12-12)
 
 ### 🐛 Bug Fixes

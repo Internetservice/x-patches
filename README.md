@@ -78,9 +78,9 @@ Pre-releases from the `dev` branch can be used by enabling *pre-release* on the 
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.1.0-dev.4](https://github.com/Internetservice/x-patches/releases/tag/v1.1.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;37 patches total
+> **[v1.1.0-dev.5](https://github.com/Internetservice/x-patches/releases/tag/v1.1.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;38 patches total
 <details open>
-<summary>📦 X&nbsp;&nbsp;•&nbsp;&nbsp;37 patches</summary>
+<summary>📦 X&nbsp;&nbsp;•&nbsp;&nbsp;38 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -120,6 +120,7 @@ Pre-releases from the `dev` branch can be used by enabling *pre-release* on the 
 | [No shortened URL](#no-shortened-url) | Opens and copies the real link of a post instead of the t.co short link. |  |
 | [Open links externally](#open-links-externally) | Always opens links in the external browser instead of the in-app browser, regardless of the link opening setting. Off by default in the X Patches settings. |  |
 | [Remove premium upsell](#remove-premium-upsell) | Removes the premium upsell sheets, the premium prompts in timelines and the upsell cards in the drawer and on profiles. |  |
+| [Save liked and bookmarked posts](#save-liked-and-bookmarked-posts) | Keeps a copy of the posts you like or bookmark on your device, with their media, the post they quote and the replies you loaded, and shows the copy where X no longer has the post, its media or the post it quotes: when it is opened and in your Likes and Bookmarks, marked as a saved copy. |  |
 | [Settings](#settings) | Adds the X Patches settings screen, reachable from the navigation drawer, by long pressing the app icon or by opening xpatches://settings. Every other patch can be switched off there without patching again. |  |
 | [Show poll results](#show-poll-results) | Shows the results of polls without voting. Polls are shown as final while the setting is on, so voting is not possible. |  |
 | [Show sensitive media](#show-sensitive-media) | Shows media marked as sensitive directly, without the warning overlays. Off by default in the X Patches settings. |  |
