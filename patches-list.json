@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.1.0-dev.5",
+  "version": "1.1.0-dev.6",
   "patches": [
     {
       "name": "Block update screen",
@@ -1466,7 +1466,7 @@
     },
     {
       "name": "Save liked and bookmarked posts",
-      "description": "Keeps a copy of the posts you like or bookmark on your device, with their media, the post they quote and the replies you loaded, and shows the copy where X no longer has the post, its media or the post it quotes: when it is opened and in your Likes and Bookmarks, marked as a saved copy.",
+      "description": "Keeps a copy of the posts you like or bookmark on your device, with their media, the post they quote and their replies, and shows the copy where X no longer has the post, its media or the post it quotes: when it is opened and in your Likes and Bookmarks, marked as a saved copy.",
       "default": true,
       "category": null,
       "compatiblePackages": [

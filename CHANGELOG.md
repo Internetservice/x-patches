@@ -1,3 +1,13 @@
+## [1.1.0-dev.6](https://github.com/Internetservice/x-patches/compare/v1.1.0-dev.5...v1.1.0-dev.6) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **X - Video speed:** Offer the speed levels of the settings in the full screen player ([94fae98](https://github.com/Internetservice/x-patches/commit/94fae98dfada2030ebb1b03cbd75908f43420255))
+
+### ✨ New Features
+
+* **X - Save liked and bookmarked posts:** Load the replies of saved posts ([cc6f8fc](https://github.com/Internetservice/x-patches/commit/cc6f8fcdba68bad34e09d1ef4234cfafecf8339b))
+
 ## [1.1.0-dev.5](https://github.com/Internetservice/x-patches/compare/v1.1.0-dev.4...v1.1.0-dev.5) (2026-12-12)
 
 ### ✨ New Features
