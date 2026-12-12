@@ -52,12 +52,17 @@ public final class TouchTracker {
      * where seek bars live, and that neither pinched nor moved a zoomed in photo.
      */
     private static void detectSwipeRight(MotionEvent up) {
-        if (lastWidth <= 0 || lastHeight <= 0 || notASwipe) return;
+        if (lastWidth <= 0 || lastHeight <= 0) return;
         float dx = up.getX() - lastDownX;
         float dy = Math.abs(up.getY() - downY);
         long duration = up.getEventTime() - downTime;
         if (dx > lastWidth * 0.2f && dy < dx * 0.5f && duration < 600 && downY < lastHeight * 0.85f) {
-            if (SwipeToCloseMediaPatch.isPatchIncluded()) SwipeToCloseMediaPatch.onSwipeRight();
+            if (!SwipeToCloseMediaPatch.isPatchIncluded()) return;
+            if (notASwipe) {
+                XLog.i("Swipe right ignored, it pinched or dragged zoomed in media");
+                return;
+            }
+            SwipeToCloseMediaPatch.onSwipeRight();
         }
     }
 

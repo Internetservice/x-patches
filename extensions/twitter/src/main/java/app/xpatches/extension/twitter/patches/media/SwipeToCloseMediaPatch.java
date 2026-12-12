@@ -28,6 +28,8 @@ public final class SwipeToCloseMediaPatch {
     private static Object closeEvent;
     private static int currentIndex;
     private static boolean closeOnAnyPage;
+    /** The zoom fraction of the content the current drag is over, see {@link #onPanCheck}. */
+    private static volatile float zoomFraction;
 
     private SwipeToCloseMediaPatch() {
     }
@@ -97,11 +99,20 @@ public final class SwipeToCloseMediaPatch {
     }
 
     /**
-     * Injection point. Called with the zoom fraction of a photo, 0 when it fits the screen,
-     * whenever a drag is about to move it.
+     * Injection point. Called with the zoom fraction of a photo or video, 0 at its smallest
+     * zoom, when a drag over it is about to ask if the content can move.
      */
     public static void onZoomFraction(Float fraction) {
-        if (fraction != null && fraction > 0.01f) TouchTracker.onZoomedDrag();
+        zoomFraction = fraction == null ? 0 : fraction;
+    }
+
+    /**
+     * Injection point. Called with the answer to a drag: if it moves the photo or video.
+     * Dragging zoomed in content around is not a swipe. The zoom fraction alone does not tell,
+     * as videos rest above their smallest zoom since 12.50, where they can be pinched smaller.
+     */
+    public static void onPanCheck(boolean moves) {
+        if (moves && zoomFraction > 0.01f) TouchTracker.onZoomedDrag();
     }
 
     /**
@@ -112,7 +123,10 @@ public final class SwipeToCloseMediaPatch {
             if (!Settings.SWIPE_TO_CLOSE_MEDIA.get()) return;
             Object handler = viewer.get();
             if (handler == null || closeEvent == null) return;
-            if (!closeOnAnyPage && currentIndex != 0) return;
+            if (!closeOnAnyPage && currentIndex != 0) {
+                XLog.i("Swipe right ignored, the media viewer is at photo " + (currentIndex + 1));
+                return;
+            }
             if (isDestroyed(handler)) {
                 viewer = new WeakReference<>(null);
                 return;

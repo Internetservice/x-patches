@@ -8,13 +8,18 @@ package app.xpatches.patches.twitter.layout.media
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.util.addInstructionsAtControlFlowLabel
+import app.morphe.util.findInstructionIndicesReversed
 import app.morphe.util.returnEarly
 import app.morphe.util.setExtensionIsPatchIncluded
 import app.xpatches.patches.twitter.misc.settings.settingsPatch
 import app.xpatches.patches.twitter.shared.Constants.COMPATIBILITY_X
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
@@ -87,8 +92,9 @@ val swipeToCloseMediaPatch = bytecodePatch(
             extensionStringFingerprint(method).method.returnEarly(type?.let(::javaClassName) ?: "")
         }
 
-        // Dragging a zoomed in photo around is not a swipe. The zoom state reports its zoom
-        // fraction to the extension whenever a drag is about to move the photo.
+        // Dragging zoomed in media around is not a swipe. Before every drag the zoom state is
+        // asked if the content can move that way, and it reports its zoom fraction when asked
+        // and its answer when it returns, as media that stays put leaves the drag to the viewer.
         ZoomablePanCheckFingerprint.let { fingerprint ->
             val method = fingerprint.method
             val zoomFraction = fingerprint.classDef.methods.single {
@@ -97,6 +103,19 @@ val swipeToCloseMediaPatch = bytecodePatch(
             val implementation = method.implementation ?: throw PatchException("Pan check has no code")
             // Three parameter registers: this and the Offset long. v0 is free scratch.
             if (implementation.registerCount < 4) throw PatchException("Pan check has no scratch register")
+
+            // The returns come first, from the last one, so their indices stay valid.
+            // Some are branch targets, which have to land on the report.
+            method.findInstructionIndicesReversed(Opcode.RETURN).ifEmpty {
+                throw PatchException("Pan check does not return")
+            }.forEach { returnIndex ->
+                val register = method.getInstruction<OneRegisterInstruction>(returnIndex).registerA
+                method.addInstructionsAtControlFlowLabel(
+                    returnIndex,
+                    "invoke-static/range { v$register .. v$register }, $EXTENSION_CLASS_DESCRIPTOR->onPanCheck(Z)V",
+                )
+            }
+
             method.addInstructions(
                 0,
                 """
