@@ -36,7 +36,9 @@ import app.xpatches.extension.twitter.patches.savedposts.SavedPostStore.Entry;
  * <li>Every post says if the user liked or bookmarked it, and liking or bookmarking is a
  * request of its own, so a post is saved as it is seen or when the user acts on it.</li>
  * <li>Opening a post loads it with its replies. That response is saved for a saved post, and
- * takes the place of the response in which X says the post is gone.</li>
+ * takes the place of the response in which X says the post is gone. Most posts are liked
+ * without being opened, so {@link #nextReplies(long)} names the posts whose replies the app
+ * is to load as if they were opened, a few at a time.</li>
  * <li>The Likes and Bookmarks lists leave out posts that are gone. The order of the lists is
  * remembered, and the saved posts X leaves out are put back where they were.</li>
  * <li>A post X still has can lose its media, or the post it quotes. X says so in the post, and
@@ -66,6 +68,13 @@ public final class SavedPosts {
     private static final long REFRESH_INTERVAL = 6 * 60 * 60 * 1000L;
     private static final long MEDIA_RETRY_INTERVAL = 10 * 60 * 1000L;
     private static final long TEMPLATE_INTERVAL = 7 * 24 * 60 * 60 * 1000L;
+    /** Between two loads of replies: of a post liked or bookmarked just now, and of older ones. */
+    private static final long REPLIES_SPACING_WANTED = 3 * 1000L;
+    private static final long REPLIES_SPACING = 30 * 1000L;
+    /** How long a load is waited for, how long none is started after one failed, and when a post is tried again. */
+    private static final long REPLIES_TIMEOUT = 60 * 1000L;
+    private static final long REPLIES_PAUSE = 15 * 60 * 1000L;
+    private static final long REPLIES_RETRY = 7 * 24 * 60 * 60 * 1000L;
 
     /** What X can no longer have of a post it still has. */
     public static final int MEDIA = 1;
@@ -127,6 +136,14 @@ public final class SavedPosts {
 
     private final SavedPostStore store;
     private final SavedMedia media;
+    private final BooleanSupplier loadReplies;
+    /** The posts liked or bookmarked just now, whose replies are loaded ahead of the others. */
+    private final Set<String> wanted = new java.util.LinkedHashSet<>();
+    /** The post whose replies are being loaded, since when, and when the load before it started. */
+    private String loading;
+    private long loadingSince;
+    private long lastLoad;
+    private long repliesPausedUntil;
     /** The id of the account the posts are saved for. */
     private final String account;
     private final Consumer<String> log;
@@ -156,11 +173,13 @@ public final class SavedPosts {
      * @param directory  Where the posts are saved.
      * @param account    The id of the account whose likes and bookmarks they are.
      * @param saveVideos If videos are saved too, asked for every post.
+     * @param loadReplies If the replies of saved posts are loaded without the posts being opened.
      * @param log        Receives what was done, for the log the user can read.
      */
-    public SavedPosts(File directory, String account, BooleanSupplier saveVideos, Consumer<String> log) {
+    public SavedPosts(File directory, String account, BooleanSupplier saveVideos, BooleanSupplier loadReplies, Consumer<String> log) {
         store = new SavedPostStore(directory);
         media = new SavedMedia(new File(directory, "media"), saveVideos);
+        this.loadReplies = loadReplies;
         this.account = account;
         this.log = log;
     }
@@ -630,6 +649,7 @@ public final class SavedPosts {
         if (created) entry = store.getOrCreate(id, now);
         if (likes) entry.liked = true; else entry.bookmarked = true;
         store.changed();
+        if (!entry.conversation) wanted.add(id);
 
         JSONObject results = recentPosts.get(id);
         JSONObject tweet = results == null ? null : tweetOf(results.optJSONObject("result"));
@@ -713,6 +733,7 @@ public final class SavedPosts {
             addReplies(postId, entry, instructions);
             return false;
         }
+        if (postId.equals(loading)) loading = null;
 
         JSONObject focal = focalSlot(instructions, postId);
         JSONObject focalResults = focal == null ? null : focal.optJSONObject("tweet_results");
@@ -728,7 +749,7 @@ public final class SavedPosts {
             }
             recentConversations.put(postId, data);
             if (entry != null) {
-                writeConversation(entry, data);
+                writeConversation(entry, withSavedReplies(entry, data));
                 JSONArray entries = entriesOf(instructions);
                 log.accept("Saved the replies of post " + postId + ", " + (entries == null ? 0 : entries.length() - 1) + " threads");
             }
@@ -959,6 +980,99 @@ public final class SavedPosts {
         } catch (Exception e) {
             log.accept("Could not save the replies of post " + entry.id + ": " + e);
         }
+    }
+
+    /**
+     * @return The replies to save for a post that was opened again: the ones X sent now, and
+     * the ones saved before that are not among them, which were loaded further down or are
+     * gone since.
+     */
+    private JSONObject withSavedReplies(Entry entry, JSONObject data) {
+        if (!entry.conversation) return data;
+        try {
+            JSONObject before = store.readConversation(entry.id);
+            JSONArray saved = before == null ? null : entriesOf(findArray(before, "instructions"));
+            if (saved == null) return data;
+            JSONObject merged = new JSONObject(data.toString());
+            JSONArray entries = entriesOf(findArray(merged, "instructions"));
+            if (entries == null) return data;
+
+            for (int i = 0; i < saved.length(); i++) {
+                JSONObject savedEntry = saved.optJSONObject(i);
+                JSONObject content = savedEntry == null ? null : savedEntry.optJSONObject("content");
+                if (content == null || isCursor(content) || savedEntry.optString("entry_id").startsWith("xpatches-")) continue;
+                int at = indexOf(entries, savedEntry.optString("entry_id"));
+                if (at < 0) {
+                    entries.put(savedEntry);
+                    continue;
+                }
+                // A thread that is in both, with the replies of it that were loaded before.
+                JSONArray savedItems = content.optJSONArray("items");
+                JSONArray items = object(entries.optJSONObject(at), "content") == null ? null : object(entries.optJSONObject(at), "content").optJSONArray("items");
+                for (int j = 0; items != null && savedItems != null && j < savedItems.length(); j++) {
+                    JSONObject item = savedItems.optJSONObject(j);
+                    if (item == null || isCursor(object(item, "item", "content"))) continue;
+                    if (indexOf(items, item.optString("entry_id")) < 0) items.put(item);
+                }
+            }
+            return merged;
+        } catch (Exception e) {
+            return data;
+        }
+    }
+
+    /**
+     * Names the post whose replies the app is to load now, as it does when a post is opened:
+     * a post liked or bookmarked just now, or else the newest saved post that has no replies.
+     * One at a time and with a pause in between, longer for the posts nobody asked for. The
+     * replies arrive like those of an opened post, see {@link #onResponse}.
+     *
+     * @return The id of the post, or null if none is to be loaded now.
+     */
+    public synchronized String nextReplies(long now) {
+        if (!loadReplies.getAsBoolean() || now < repliesPausedUntil) return null;
+        if (loading != null && now - loadingSince < REPLIES_TIMEOUT) return null;
+        loading = null;
+        if (now - lastLoad < (wanted.isEmpty() ? REPLIES_SPACING : REPLIES_SPACING_WANTED)) return null;
+
+        Entry next = null;
+        for (Iterator<String> iterator = wanted.iterator(); iterator.hasNext() && next == null; ) {
+            Entry entry = store.get(iterator.next());
+            iterator.remove();
+            if (entry != null && !entry.conversation && !entry.unavailable()) next = entry;
+        }
+        if (next == null) {
+            for (Entry entry : store.all()) {
+                if (entry.conversation || entry.refreshedAt == 0 || entry.unavailable() || !entry.liked && !entry.bookmarked) continue;
+                if (entry.repliesTriedAt != 0 && now - entry.repliesTriedAt < REPLIES_RETRY) continue;
+                if (next == null || entry.savedAt > next.savedAt) next = entry;
+            }
+        }
+        if (next == null) return null;
+
+        next.repliesTriedAt = now;
+        store.changed();
+        store.flush();
+        loading = next.id;
+        loadingSince = now;
+        lastLoad = now;
+        return next.id;
+    }
+
+    /**
+     * The replies of the post could not be loaded. Nothing is loaded for a while, as the
+     * reason may be that X has enough of the requests.
+     */
+    public synchronized void repliesFailed(String id, String reason, long now) {
+        if (id.equals(loading)) loading = null;
+        repliesPausedUntil = now + REPLIES_PAUSE;
+        Entry entry = store.get(id);
+        if (entry != null) {
+            entry.repliesTriedAt = 0;
+            store.changed();
+            store.flush();
+        }
+        log.accept("Could not load the replies of post " + id + ": " + reason);
     }
 
     /**

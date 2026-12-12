@@ -51,7 +51,8 @@ Included patches:
 - **Block update screen** - blocks the in-app update prompts.
 - **Custom download folder** - lets you choose where media is downloaded to.
 - **Save liked and bookmarked posts** - keeps a copy of the posts you like or bookmark on your device, with
-  their photos, videos, the post they quote and the replies you loaded. Where X no longer has a post, the
+  their photos, videos, the post they quote and their replies, which are loaded as opening the post would
+  load them. Where X no longer has a post, the
   copy takes its place, marked "Deleted · saved copy": when the post is opened and in your Likes and
   Bookmarks. Where X still has the post but no longer its media or the post it quotes, these are shown
   from the copy, marked the same way. All copies are

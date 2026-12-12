@@ -107,9 +107,14 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
         }
 
         String operation = path.substring(path.lastIndexOf('/') + 1);
+        boolean savedPosts = SavedPostsPatch.isPatchIncluded();
+        if (savedPosts) SavedPostsPatch.onCall(chain, operation);
         SavedPostsPatch.beginRequest(request);
         try {
-            return hook(response, operation);
+            Response hooked = hook(response, operation);
+            // The replies of a saved post, loaded while the app is in use anyway.
+            if (savedPosts) SavedPostsPatch.loadReplies();
+            return hooked;
         } finally {
             SavedPostsPatch.endRequest();
         }

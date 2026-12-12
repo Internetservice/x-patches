@@ -179,9 +179,11 @@ public final class Settings {
             "Hold to change speed", "Hold the right half of a video to speed up and the left half to slow down", true, VideoSpeedPatch::isPatchIncluded);
 
     public static final Toggle SAVE_POSTS = new Toggle("save_posts", CATEGORY_SAVED_POSTS,
-            "Save liked and bookmarked posts", "Keep a copy with its media and the replies you loaded, shown where X no longer has the post", true, SavedPostsPatch::isPatchIncluded);
+            "Save liked and bookmarked posts", "Keep a copy with its media and its replies, shown where X no longer has the post", true, SavedPostsPatch::isPatchIncluded);
     public static final Toggle SAVE_POST_VIDEOS = new Toggle("save_post_videos", CATEGORY_SAVED_POSTS,
             "Save videos", "Videos of saved posts up to 80 MB, in their best quality below that", true, SavedPostsPatch::isPatchIncluded);
+    public static final Toggle SAVE_POST_REPLIES = new Toggle("save_post_replies", CATEGORY_SAVED_POSTS,
+            "Load replies", "Loads the replies of a post when you like or bookmark it, as opening it would, and little by little those of the posts saved before", true, SavedPostsPatch::isPatchIncluded);
 
     /**
      * Sharing settings, shown when the sharing link patch is included.

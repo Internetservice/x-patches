@@ -65,6 +65,8 @@ final class SavedPostStore {
         int lost;
         /** If the replies of the post are saved. */
         boolean conversation;
+        /** When the replies of the post were last asked for without the post being opened, 0 if never. */
+        long repliesTriedAt;
         /** If every media file of the post is downloaded. */
         boolean mediaComplete;
         /** The names of the media files of the post. */
@@ -110,6 +112,7 @@ final class SavedPostStore {
             json.put("quote", quote);
             json.put("lost", lost);
             json.put("conversation", conversation);
+            json.put("replies_tried_at", repliesTriedAt);
             json.put("media_complete", mediaComplete);
             json.put("media", new JSONArray(media));
             return json;
@@ -136,6 +139,7 @@ final class SavedPostStore {
             entry.quote = json.optBoolean("quote");
             entry.lost = json.optInt("lost");
             entry.conversation = json.optBoolean("conversation");
+            entry.repliesTriedAt = json.optLong("replies_tried_at");
             entry.mediaComplete = json.optBoolean("media_complete");
             JSONArray media = json.optJSONArray("media");
             if (media != null) {

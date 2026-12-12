@@ -25,7 +25,7 @@ private const val HOOK_CLASS_DESCRIPTOR = "Lapp/xpatches/extension/twitter/patch
 val savePostsPatch = bytecodePatch(
     name = "Save liked and bookmarked posts",
     description = "Keeps a copy of the posts you like or bookmark on your device, with their media, the post they " +
-            "quote and the replies you loaded, and shows the copy where X no longer has the post, its media or " +
+            "quote and their replies, and shows the copy where X no longer has the post, its media or " +
             "the post it quotes: when it is opened and in your Likes and Bookmarks, marked as a saved copy.",
 ) {
     compatibleWith(COMPATIBILITY_X)
