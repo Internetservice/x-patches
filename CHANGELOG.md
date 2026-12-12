@@ -1,3 +1,9 @@
+## [1.1.0-dev.3](https://github.com/Internetservice/x-patches/compare/v1.1.0-dev.2...v1.1.0-dev.3) (2026-12-12)
+
+### ✨ New Features
+
+* **X:** Support 12.50.0-prod.01 ([6259fb0](https://github.com/Internetservice/x-patches/commit/6259fb023297f4bd9c3937a2da1ac44130c7d2cc))
+
 ## [1.1.0-dev.2](https://github.com/Internetservice/x-patches/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-10-26)
 
 ### 🐛 Bug Fixes
