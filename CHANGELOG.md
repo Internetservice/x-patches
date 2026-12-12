@@ -1,3 +1,18 @@
+## [1.1.0](https://github.com/Internetservice/x-patches/compare/v1.0.0...v1.1.0) (2026-12-12)
+
+### 🐛 Bug Fixes
+
+* **X - Swipe to close media:** Ignore drags of a zoomed in photo and pinches ([eff1e3f](https://github.com/Internetservice/x-patches/commit/eff1e3f429b29d0ac17669229420bc7e62b3f3df))
+* **X - Swipe to close media:** Only ignore drags that move zoomed in media ([a1df5b0](https://github.com/Internetservice/x-patches/commit/a1df5b08f8dbd7c1b75b816167536373b29e2506))
+* **X - Video speed:** Offer the speed levels of the settings in the full screen player ([94fae98](https://github.com/Internetservice/x-patches/commit/94fae98dfada2030ebb1b03cbd75908f43420255))
+
+### ✨ New Features
+
+* **X - Save liked and bookmarked posts:** Load the replies of saved posts ([cc6f8fc](https://github.com/Internetservice/x-patches/commit/cc6f8fcdba68bad34e09d1ef4234cfafecf8339b))
+* **X:** Save liked and bookmarked posts ([b277ad0](https://github.com/Internetservice/x-patches/commit/b277ad0fa77cea0a2a6cd8ef3c2886cf6a794617))
+* **X:** Support 12.37.2-prod.01 ([d7cf3f8](https://github.com/Internetservice/x-patches/commit/d7cf3f8a7d879563ead7116b3ff16a08c801c449))
+* **X:** Support 12.50.0-prod.01 ([6259fb0](https://github.com/Internetservice/x-patches/commit/6259fb023297f4bd9c3937a2da1ac44130c7d2cc))
+
 ## [1.1.0-dev.6](https://github.com/Internetservice/x-patches/compare/v1.1.0-dev.5...v1.1.0-dev.6) (2026-12-12)
 
 ### 🐛 Bug Fixes
