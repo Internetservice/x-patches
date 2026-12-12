@@ -193,6 +193,36 @@ public final class VideoSpeedPatch {
      *
      * @return A name that exists among the current levels.
      */
+    /**
+     * The full screen player offers the levels of lists X wrote down, not all there are.
+     *
+     * @param original The list X made: the levels of its row of speeds, or the ones its speed
+     *                 button steps through, which start at 1x.
+     * @return The levels of the settings instead, from 1x up where the list of X has none below.
+     */
+    public static List<Object> playerSpeeds(List<Object> original) {
+        try {
+            if (customValues == null || speedField == null || original == null) return original;
+            List<Float> chosen = parseSpeeds(speedsText());
+            if (chosen.isEmpty()) return original;
+            boolean slow = false;
+            for (Object level : original) {
+                if (speedField.getFloat(level) < 1f) slow = true;
+            }
+            List<Object> levels = new ArrayList<>();
+            for (int i = 0; i < customSpeeds.size() && i < customValues.length; i++) {
+                float speed = customSpeeds.get(i);
+                // The speeds a held video plays at are levels too, but not ones to choose.
+                if (!chosen.contains(speed) || !slow && speed < 1f) continue;
+                levels.add(customValues[i]);
+            }
+            return levels.size() < 2 ? original : levels;
+        } catch (Exception e) {
+            XLog.e("Could not list the video speed levels of the player", e);
+            return original;
+        }
+    }
+
     public static String speedName(String name) {
         try {
             if (customValues == null || name == null || customNames.contains(name)) return name;

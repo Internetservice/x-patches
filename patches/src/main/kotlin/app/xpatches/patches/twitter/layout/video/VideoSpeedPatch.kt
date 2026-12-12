@@ -24,6 +24,8 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/xpatches/extension/twitter/patches/video/VideoSpeedPatch;"
@@ -260,6 +262,39 @@ val videoSpeedPatch = bytecodePatch(
             }
         }
 
+        // The full screen player offers the levels of lists that are written down in its code:
+        // the ones of its row of speeds, and the ones its speed button steps through. Each list
+        // is made from an array of levels, and is replaced with the levels of the settings.
+        classDefForEach { classDef ->
+            if (classDef.type == enumType) return@classDefForEach
+            val initializer = classDef.methods.firstOrNull { it.name == "<clinit>" } ?: return@classDefForEach
+            val listsLevels = initializer.implementation?.instructions?.any { it.isArrayOf(enumType) } ?: false
+            if (!listsLevels) return@classDefForEach
+
+            mutableClassDefBy(classDef).findMutableMethodOf(initializer).apply {
+                val mutableInstructions = implementation!!.instructions
+                (mutableInstructions.size - 1 downTo 0).forEach { index ->
+                    if (!mutableInstructions[index].isArrayOf(enumType)) return@forEach
+                    // The array, the list made of it, and the register the list is moved to.
+                    val listOf = mutableInstructions.getOrNull(index + 2) ?: return@forEach
+                    val result = mutableInstructions.getOrNull(index + 3) ?: return@forEach
+                    if (listOf.opcode != Opcode.INVOKE_STATIC || listOf.getReference<MethodReference>()?.returnType != "Ljava/util/List;") return@forEach
+                    if (result.opcode != Opcode.MOVE_RESULT_OBJECT) return@forEach
+                    val register = (result as OneRegisterInstruction).registerA
+                    addInstructions(
+                        index + 4,
+                        """
+                            invoke-static/range { v$register .. v$register }, $EXTENSION_CLASS_DESCRIPTOR->playerSpeeds(Ljava/util/List;)Ljava/util/List;
+                            move-result-object v$register
+                        """,
+                    )
+                }
+            }
+        }
+
         // endregion
     }
 }
+
+private fun Instruction.isArrayOf(elementType: String) =
+    (opcode == Opcode.FILLED_NEW_ARRAY || opcode == Opcode.FILLED_NEW_ARRAY_RANGE) && getReference<TypeReference>()?.type == "[$elementType"
