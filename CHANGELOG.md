@@ -1,3 +1,9 @@
+## [1.2.0-dev.2](https://github.com/Internetservice/x-patches/compare/v1.2.0-dev.1...v1.2.0-dev.2) (2026-12-13)
+
+### ✨ New Features
+
+* **X - Save button:** Save a post without liking or bookmarking it ([00d13e0](https://github.com/Internetservice/x-patches/commit/00d13e0ee2bb0da1e31fcfe7eb3531c38157bf6e))
+
 ## [1.2.0-dev.1](https://github.com/Internetservice/x-patches/compare/v1.1.0...v1.2.0-dev.1) (2026-12-12)
 
 ### ✨ New Features
