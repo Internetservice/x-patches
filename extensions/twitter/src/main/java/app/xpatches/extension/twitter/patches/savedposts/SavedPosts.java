@@ -83,6 +83,13 @@ public final class SavedPosts {
     public static final int RULE_BOOKMARKED = 2;
     public static final int RULE_BOTH = 3;
 
+    /** What {@link #toggleSavedByHand(String)} did. */
+    public static final int BY_HAND_FAILED = -1;
+    public static final int BY_HAND_REMOVED = 0;
+    public static final int BY_HAND_SAVED = 1;
+    public static final int BY_HAND_PENDING = 2;
+    public static final int BY_HAND_KEPT = 3;
+
     /** How long what X says about a post is not taken over what the user just did with it. */
     private static final long ACTION_GRACE = 2 * 60 * 1000L;
 
@@ -128,9 +135,12 @@ public final class SavedPosts {
         public final int lost;
         /** If the post is one the rule saves, or one that is only kept. */
         public final boolean matches;
+        /** If the user saved the post with the save button. */
+        public final boolean manual;
 
         Item(Entry entry, boolean matches) {
             this.matches = matches;
+            manual = entry.manual;
             id = entry.id;
             name = entry.name;
             screenName = entry.screenName;
@@ -1094,7 +1104,8 @@ public final class SavedPosts {
         }
         if (next == null) {
             for (Entry entry : store.all()) {
-                if (entry.conversation || entry.refreshedAt == 0 || entry.unavailable() || !matches(entry)) continue;
+                // A post without a copy yet is saved when X lists it, but one saved by hand is in no list.
+                if (entry.conversation || entry.refreshedAt == 0 && !entry.manual || entry.unavailable() || !matches(entry)) continue;
                 if (entry.repliesTriedAt != 0 && now - entry.repliesTriedAt < REPLIES_RETRY) continue;
                 if (next == null || entry.savedAt > next.savedAt) next = entry;
             }
@@ -1573,8 +1584,75 @@ public final class SavedPosts {
         return matches(rule.getAsInt(), liked, bookmarked);
     }
 
+    /**
+     * @return If the saved post is one to save: by the rule, or because the user saved it by hand.
+     */
     private boolean matches(Entry entry) {
-        return matches(entry.liked, entry.bookmarked);
+        return entry.manual || matches(entry.liked, entry.bookmarked);
+    }
+
+    /**
+     * @return If the user saved the post with the save button.
+     */
+    public synchronized boolean isSavedByHand(String id) {
+        Entry entry = store.get(id);
+        return entry != null && entry.manual;
+    }
+
+    /**
+     * Saves a post the user asked to save without liking or bookmarking it, or takes that back.
+     * The copy is made from the post as X sent it last, which is the one on the screen. A post
+     * X did not send lately, such as one the app shows from an earlier run, is saved once X
+     * sends it: with its replies, which are asked for right away, or when it is opened.
+     *
+     * @return {@link #BY_HAND_SAVED} if the post has a copy now, {@link #BY_HAND_PENDING} if
+     * the copy is made once X sends the post, {@link #BY_HAND_REMOVED} if the copy was deleted,
+     * {@link #BY_HAND_KEPT} if the post is no longer saved by hand and its copy stays as it is
+     * one of the posts that are saved, {@link #BY_HAND_FAILED} if the post could not be saved.
+     */
+    public synchronized int toggleSavedByHand(String id) {
+        long now = System.currentTimeMillis();
+        try {
+            Entry entry = store.get(id);
+            if (entry != null && entry.manual) {
+                entry.manual = false;
+                store.changed();
+                if (matches(entry)) {
+                    log.accept("Post " + id + " is no longer saved by hand, and stays saved as " + ruleText(rule.getAsInt()));
+                    return BY_HAND_KEPT;
+                }
+                remove(entry);
+                log.accept("Removed the saved copy of post " + id + ", it is no longer saved by hand");
+                return BY_HAND_REMOVED;
+            }
+
+            JSONObject results = recentPosts.get(id);
+            JSONObject tweet = results == null ? null : tweetOf(results.optJSONObject("result"));
+            if (entry == null) {
+                entry = store.getOrCreate(id, now);
+                JSONObject perspective = tweet == null ? null : tweet.optJSONObject("perspective");
+                entry.liked = Boolean.TRUE.equals(flag(perspective, "favorited"));
+                entry.bookmarked = Boolean.TRUE.equals(flag(perspective, "bookmarked"));
+            }
+            entry.manual = true;
+            store.changed();
+            if (entry.refreshedAt == 0 && tweet != null) {
+                Integer form = recentForms.get(id);
+                write(entry, results, tweet, form == null ? NESTED : form, now);
+            }
+            if (!entry.conversation) wanted.add(id);
+            if (entry.refreshedAt == 0) {
+                log.accept("Post " + id + " is saved by hand once X sends it again");
+                return BY_HAND_PENDING;
+            }
+            log.accept("Saved post " + id + " by hand");
+            return BY_HAND_SAVED;
+        } catch (Exception e) {
+            log.accept("Could not save post " + id + " by hand: " + e);
+            return BY_HAND_FAILED;
+        } finally {
+            store.flush();
+        }
     }
 
     /**
@@ -1612,7 +1690,7 @@ public final class SavedPosts {
     public synchronized int[] unmatched(int rule) {
         int[] counts = new int[2];
         for (Entry entry : store.all()) {
-            if (matches(rule, entry.liked, entry.bookmarked)) continue;
+            if (entry.manual || matches(rule, entry.liked, entry.bookmarked)) continue;
             counts[0]++;
             if (entry.unavailable()) counts[1]++;
         }

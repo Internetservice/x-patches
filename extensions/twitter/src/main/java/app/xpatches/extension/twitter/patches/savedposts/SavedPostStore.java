@@ -42,6 +42,8 @@ final class SavedPostStore {
         long refreshedAt;
         boolean liked;
         boolean bookmarked;
+        /** If the user saved the post with the save button, whatever else it is. */
+        boolean manual;
         /** When X said the post is gone, 0 while it is not known to be. */
         long deletedAt;
         /** What X said about the post when it was gone, such as that the author deleted it. */
@@ -101,6 +103,7 @@ final class SavedPostStore {
             json.put("refreshed_at", refreshedAt);
             json.put("liked", liked);
             json.put("bookmarked", bookmarked);
+            json.put("manual", manual);
             json.put("deleted_at", deletedAt);
             if (reason != null) json.put("reason", reason);
             json.put("like_missing", likeMissing);
@@ -128,6 +131,7 @@ final class SavedPostStore {
             entry.refreshedAt = json.optLong("refreshed_at");
             entry.liked = json.optBoolean("liked");
             entry.bookmarked = json.optBoolean("bookmarked");
+            entry.manual = json.optBoolean("manual");
             entry.deletedAt = json.optLong("deleted_at");
             entry.reason = json.isNull("reason") ? null : json.optString("reason", null);
             entry.likeMissing = json.optLong("like_missing");

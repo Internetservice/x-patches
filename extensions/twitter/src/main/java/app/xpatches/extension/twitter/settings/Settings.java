@@ -34,6 +34,7 @@ import app.xpatches.extension.twitter.patches.hook.patch.poll.ShowPollResultsHoo
 import app.xpatches.extension.twitter.patches.hook.patch.replies.HideHiddenRepliesHook;
 import app.xpatches.extension.twitter.patches.links.HandleCustomLinksPatch;
 import app.xpatches.extension.twitter.patches.media.SwipeToCloseMediaPatch;
+import app.xpatches.extension.twitter.patches.savedposts.SaveButtonPatch;
 import app.xpatches.extension.twitter.patches.savedposts.SavedPostsPatch;
 import app.xpatches.extension.twitter.patches.video.VideoSpeedPatch;
 import app.xpatches.extension.twitter.patches.links.CustomizeSharingLinkPatch;
@@ -182,6 +183,8 @@ public final class Settings {
             "Save liked and bookmarked posts", "Keep a copy with its media and its replies, shown where X no longer has the post", true, SavedPostsPatch::isPatchIncluded);
     public static final Toggle SAVE_POST_VIDEOS = new Toggle("save_post_videos", CATEGORY_SAVED_POSTS,
             "Save videos", "Videos of saved posts up to 80 MB, in their best quality below that", true, SavedPostsPatch::isPatchIncluded);
+    public static final Toggle SAVE_BUTTON = new Toggle("save_post_button", CATEGORY_SAVED_POSTS,
+            "Save button", "A button left of the bookmark button that saves a copy of a post without liking or bookmarking it", false, SaveButtonPatch::isPatchIncluded);
     public static final Toggle SAVE_POST_REPLIES = new Toggle("save_post_replies", CATEGORY_SAVED_POSTS,
             "Load replies", "Loads the replies of a post when you like or bookmark it, as opening it would, and little by little those of the posts saved before", true, SavedPostsPatch::isPatchIncluded);
 

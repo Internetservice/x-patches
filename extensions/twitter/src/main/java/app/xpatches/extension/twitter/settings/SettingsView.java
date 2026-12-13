@@ -41,6 +41,7 @@ import app.xpatches.extension.twitter.CrashLog;
 import app.xpatches.extension.twitter.patches.downloads.CustomDownloadFolderPatch;
 import app.xpatches.extension.twitter.patches.drawer.CustomizeDrawerPatch;
 import app.xpatches.extension.twitter.patches.home.SnoozeTopicsPatch;
+import app.xpatches.extension.twitter.patches.savedposts.SaveButtonPatch;
 import app.xpatches.extension.twitter.patches.savedposts.SavedPosts;
 import app.xpatches.extension.twitter.patches.savedposts.SavedPostsPatch;
 import app.xpatches.extension.twitter.patches.video.VideoSpeedPatch;
@@ -153,7 +154,11 @@ public final class SettingsView {
             }
             addSwitch(category, toggle.title, toggle.summary,
                     preferences.getBoolean(toggle.key, toggle.defaultValue),
-                    checked -> preferences.edit().putBoolean(toggle.key, checked).apply());
+                    checked -> {
+                        preferences.edit().putBoolean(toggle.key, checked).apply();
+                        // The rows of actions on the screens below show the save button as it is set now.
+                        if (toggle == Settings.SAVE_BUTTON || toggle == Settings.SAVE_POSTS) SaveButtonPatch.settingChanged();
+                    });
         }
 
         if (CustomDownloadFolderPatch.isPatchIncluded()) {

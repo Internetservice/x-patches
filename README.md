@@ -59,6 +59,9 @@ Included patches:
   saved, the liked ones, the bookmarked ones, either or only those that are both, and if a copy is deleted
   or kept when its post is no longer one of them. All copies are
   listed under "Saved posts" in the X Patches settings, for the account that is in use.
+- **Save button** - adds a button left of the bookmark button, under every post, that saves a copy of the
+  post without liking or bookmarking it. Tapping it again deletes the copy. Off by default in the X
+  Patches settings.
 - **Swipe to close media** - closes a full screen photo or video by swiping right, on the first photo of
   a post or anywhere on a video.
 - **Hide immersive feed** - keeps the full screen video player on the video you opened, with no

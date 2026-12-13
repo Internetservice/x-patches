@@ -235,6 +235,7 @@ final class SavedPostsView {
         } else if (item.lost != 0) {
             parts.add("Media and quoted post gone");
         }
+        if (item.manual) parts.add("Saved by hand");
         if (item.liked) parts.add("Liked");
         if (item.bookmarked) parts.add("Bookmarked");
         if (item.media > 0) parts.add(item.media == 1 ? "1 file" : item.media + " files");
