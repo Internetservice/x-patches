@@ -7,6 +7,7 @@ package app.xpatches.patches.twitter.misc.hook.okhttp
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.util.returnEarly
 import app.xpatches.patches.twitter.misc.extension.sharedExtensionPatch
 import app.xpatches.patches.twitter.shared.Constants.COMPATIBILITY_X
 
@@ -32,5 +33,11 @@ val customNetworkInterceptorPatch = bytecodePatch(
                 invoke-virtual { p0, v0 }, Lokhttp3/OkHttpClient$Builder;->addNetworkInterceptor(Lokhttp3/Interceptor;)Lokhttp3/OkHttpClient$Builder;
             """,
         )
+
+        // X sends its answers in Brotli, which the interceptor decodes with the decoder of X.
+        // Without it the interceptor asks X for gzip.
+        runCatching { BrotliInputStreamFingerprint.classDef.type }.onSuccess { type ->
+            BrotliClassNameFingerprint.method.returnEarly(type.substring(1, type.length - 1).replace('/', '.'))
+        }
     }
 }

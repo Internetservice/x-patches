@@ -19,9 +19,9 @@ configurations.matching { it.name.endsWith("RuntimeClasspath") }.configureEach {
 }
 
 dependencies {
-    // OkHttp, the Brotli decoder and the Kotlin runtime are shipped inside the X app,
-    // so they only need to be present at compile time.
+    // OkHttp and the Kotlin runtime are shipped inside the X app, so they only need to be
+    // present at compile time. The Brotli decoder of the app has other names than the
+    // library, so it is not compiled against but looked up.
     compileOnly(libs.okhttp)
-    compileOnly(libs.brotli)
     compileOnly(libs.kotlin.stdlib)
 }

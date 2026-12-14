@@ -7,12 +7,12 @@ package app.xpatches.extension.twitter.patches.hook.okhttp;
 
 import android.util.Log;
 
-import org.brotli.dec.BrotliInputStream;
-
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Constructor;
 import java.util.List;
+import java.util.Locale;
 import java.util.zip.GZIPInputStream;
 
 import app.xpatches.extension.twitter.Utils;
@@ -98,6 +98,13 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
             return SavedPostsPatch.isPatchIncluded() ? SavedPostsPatch.serveMedia(request, response) : response;
         }
 
+        // An answer in Brotli that cannot be decoded would pass the hooks unread, so without a
+        // decoder X is asked for the encoding it used before.
+        String accepted = request.header("Accept-Encoding");
+        if (accepted != null && accepted.toLowerCase(Locale.ROOT).contains("br") && brotli() == null) {
+            request = request.newBuilder().header("Accept-Encoding", "gzip").build();
+        }
+
         Response response;
         try {
             response = chain.proceed(request);
@@ -120,7 +127,46 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
         }
     }
 
-    private Response hook(Response response, String operation) {
+    /**
+     * @return The name X has its decoder of Brotli under, which is not the one its makers
+     * gave it. Modified during patching.
+     */
+    public static String brotliClassName() {
+        return "";
+    }
+
+    private static volatile Constructor<?> brotli;
+    private static volatile boolean brotliMissing;
+
+    /**
+     * @return What makes a stream that decodes Brotli from a stream, or null if X has none.
+     */
+    private static Constructor<?> brotli() {
+        Constructor<?> known = brotli;
+        if (known != null || brotliMissing) return known;
+        try {
+            String name = brotliClassName();
+            if (name.isEmpty()) throw new ClassNotFoundException("It was not found while patching");
+            Constructor<?> constructor = Class.forName(name, true, CustomNetworkInterceptorPatch.class.getClassLoader())
+                    .getDeclaredConstructor(InputStream.class);
+            constructor.setAccessible(true);
+            brotli = constructor;
+            return constructor;
+        } catch (Throwable e) {
+            brotliMissing = true;
+            Log.w(Utils.LOG_TAG, "No decoder of Brotli, X is asked for gzip instead: " + e);
+            return null;
+        }
+    }
+
+    /**
+     * @return The response with the body X sent, which was read here.
+     */
+    private static Response unchanged(Response response, byte[] sent, MediaType contentType) {
+        return response.newBuilder().body(ResponseBody.create(sent, contentType)).build();
+    }
+
+    private Response hook(Response response, String operation) throws IOException {
         ResponseBody body = response.body();
         MediaType contentType = body == null ? null : body.contentType();
         if (body == null || contentType != null && !"json".equalsIgnoreCase(contentType.subtype())) {
@@ -131,18 +177,26 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
             return success(response, saved, false);
         }
 
+        // The body as X sent it. Whatever goes wrong with it here, the app gets it as it is:
+        // the hooks may fail, the requests of the app may not. Only the reading itself fails
+        // like any request does.
+        byte[] sent = body.bytes();
         try {
             String encoding = response.header("Content-Encoding");
-            InputStream responseStream = body.byteStream();
-            boolean decoded = false;
-            if ("gzip".equalsIgnoreCase(encoding)) {
-                responseStream = new GZIPInputStream(responseStream);
-                decoded = true;
-            } else if ("br".equalsIgnoreCase(encoding)) {
-                responseStream = new BrotliInputStream(responseStream);
-                decoded = true;
+            byte[] rawBytes;
+            boolean decoded = true;
+            if (encoding == null || encoding.isEmpty() || "identity".equalsIgnoreCase(encoding)) {
+                rawBytes = sent;
+                decoded = false;
+            } else if ("gzip".equalsIgnoreCase(encoding)) {
+                rawBytes = StreamUtils.readAllBytes(new GZIPInputStream(new ByteArrayInputStream(sent)));
+            } else if ("br".equalsIgnoreCase(encoding) && brotli() != null) {
+                rawBytes = StreamUtils.readAllBytes((InputStream) brotli().newInstance(new ByteArrayInputStream(sent)));
+            } else {
+                // An encoding that cannot be read here is left to the app.
+                Log.w(Utils.LOG_TAG, "The response of " + operation + " is not read, its encoding is " + encoding);
+                return unchanged(response, sent, contentType);
             }
-            byte[] rawBytes = StreamUtils.readAllBytes(responseStream);
 
             JsonHookPatch.setCurrentOperation(operation);
             InputStream modifiedStream;
@@ -175,9 +229,9 @@ public final class CustomNetworkInterceptorPatch implements Interceptor {
                     .body(ResponseBody.create(modifiedData, contentType))
                     .build();
 
-        } catch (Exception e) {
+        } catch (Throwable e) {
             Log.e(Utils.LOG_TAG, "Failed to intercept response of " + operation, e);
-            return response;
+            return unchanged(response, sent, contentType);
         }
     }
 
