@@ -1,3 +1,14 @@
+## [1.2.0](https://github.com/Internetservice/x-patches/compare/v1.1.0...v1.2.0) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **X:** Load posts again now that X sends its answers in Brotli ([ef1a408](https://github.com/Internetservice/x-patches/commit/ef1a408b629e400f8910122f63072dbda20b71b1))
+
+### ✨ New Features
+
+* **X - Save button:** Save a post without liking or bookmarking it ([00d13e0](https://github.com/Internetservice/x-patches/commit/00d13e0ee2bb0da1e31fcfe7eb3531c38157bf6e))
+* **X - Save liked and bookmarked posts:** Choose which posts are saved ([7af8564](https://github.com/Internetservice/x-patches/commit/7af8564beb30fbca8b5386ecb25d682f50b546bc))
+
 ## [1.2.0-dev.3](https://github.com/Internetservice/x-patches/compare/v1.2.0-dev.2...v1.2.0-dev.3) (2026-12-14)
 
 ### 🐛 Bug Fixes
