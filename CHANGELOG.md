@@ -1,3 +1,9 @@
+## [1.2.0-dev.3](https://github.com/Internetservice/x-patches/compare/v1.2.0-dev.2...v1.2.0-dev.3) (2026-12-14)
+
+### 🐛 Bug Fixes
+
+* **X:** Load posts again now that X sends its answers in Brotli ([ef1a408](https://github.com/Internetservice/x-patches/commit/ef1a408b629e400f8910122f63072dbda20b71b1))
+
 ## [1.2.0-dev.2](https://github.com/Internetservice/x-patches/compare/v1.2.0-dev.1...v1.2.0-dev.2) (2026-12-13)
 
 ### ✨ New Features
